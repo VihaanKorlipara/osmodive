@@ -1,0 +1,30 @@
+name: Build OsmoDive macOS app
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-macos-app.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      OSMODIVE_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Show toolchain and architecture
+        run: |
+          swift --version
+          uname -m
+      - name: Build app
+        run: Support/build-app
+      - name: Package app
+        run: ditto -c -k --sequesterRsrc --keepParent .build/OsmoDive.app OsmoDive-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OsmoDive-macOS
+          path: OsmoDive-macOS.zip
+          retention-days: 14
