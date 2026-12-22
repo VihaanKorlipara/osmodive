@@ -134,7 +134,7 @@ final class Gaze: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unche
         func along(_ q: CGPoint) -> Double { ((q.x - (a.x + b.x) / 2) * dx + (q.y - (a.y + b.y) / 2) * dy) / (length * length) }
         func above(_ q: CGPoint) -> Double { ((q.y - (a.y + b.y) / 2) * dx - (q.x - (a.x + b.x) / 2) * dy) / (length * length) }
         let heights = p.map(above)
-        return (along(c), above(c), (heights.max() ?? 0) - (heights.min() ?? 0), SIMD2((a.x + b.x) / 2, (a.y + b.y) / 2))
+        return (along(c), above(c), (heights.max() ?? 0) - (heights.min() ?? 0), SIMD2<Double>((Double(a.x) + Double(b.x)) / 2.0, (Double(a.y) + Double(b.y)) / 2.0))
     }
 }
 
