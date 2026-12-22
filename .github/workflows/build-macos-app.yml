@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     env:
       OSMODIVE_NO_ANALYTICS: '1'
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
@@ -16,12 +16,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Show toolchain and architecture
+      - name: Show toolchain
         run: |
           swift --version
           uname -m
-      - name: Build app
-        run: Support/build-app
+      - name: Build Apple silicon app
+        run: |
+          swift build -c release --arch arm64
+          bin_dir="$(swift build -c release --arch arm64 --show-bin-path)"
+          app='.build/OsmoDive.app'
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          cp "$bin_dir/Dive" "$app/Contents/MacOS/Dive"
+          cp Support/Info.plist "$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $(tr -d '[:space:]' < VERSION)" "$app/Contents/Info.plist"
+          cp Support/parakeet.py Support/setup-speech Support/Dive.icns "$app/Contents/Resources/"
+          cp LICENSE Support/LICENSE.* NOTICES.md "$app/Contents/Resources/"
+          codesign --force --sign - "$app"
+          codesign --verify --strict "$app"
+          file "$app/Contents/MacOS/Dive"
       - name: Package app
         run: ditto -c -k --sequesterRsrc --keepParent .build/OsmoDive.app OsmoDive-macOS.zip
       - uses: actions/upload-artifact@v4
